@@ -1,0 +1,208 @@
+<?xml version="1.0"?>
+<!--
+    Red Kite — the Unraid template.
+
+    Installed through Community Applications, or by dropping this file into
+    /boot/config/plugins/dockerMan/templates-user/ and adding the container by hand. Either way the
+    mounts and the device rules below are already set, which is the point of a template: they are
+    the part that cannot be got right from memory.
+
+    WHY EACH MOUNT IS HERE, because a monitoring container asking for the host's /proc deserves an
+    explanation rather than a shrug:
+
+      /proc   the machine's uptime, memory, load, pressure and network counters — and its REAL
+              mount table, at /proc/1/mounts. Without this the container reads its own /proc and
+              reports on itself: perfect health, for ever, about the wrong thing.
+      /sys    board temperatures, fan speeds and the ECC memory error counters.
+      /       so df can measure the array disks, the cache pools and the shares. Read-only.
+      /var/local/emhttp
+              Unraid's own disk list and its cached temperatures, so drives that are asleep can be
+              reported on without waking them.
+
+    Every one is read-only. The container writes nothing to the host at all.
+
+    The agent itself is a shell script and is published in full, unobfuscated, at
+    github.com/redkite-info/redkite-agent. Read it before you run it; that is what it is there for.
+-->
+<Container version="2">
+  <Name>redkite-agent</Name>
+  <!--
+      **A registry image, and that is a change from how this was first written.**
+
+      The agent used to be built on the server itself from files the hub served, and this field
+      named a local tag. Community Applications cannot install that: it works by pulling whatever
+      is named here, and there is no build step anywhere in Unraid's docker template schema.
+
+      That inverts a warning that used to live at this spot. Naming a registry image was once the
+      dangerous thing, because pressing Edit and then Apply in the Docker tab makes Unraid pull the
+      named image and recreate the container — so a name that pointed nowhere destroyed a working
+      agent. Now that the image genuinely is published at the address below, Edit and Apply does
+      the right thing, and it is the *local* tag that would break.
+  -->
+  <Repository>ghcr.io/redkite-info/redkite-unraid:latest</Repository>
+  <Registry>https://github.com/redkite-info/redkite-agent/pkgs/container/redkite-unraid</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://redkite.info</Support>
+  <Project>https://redkite.info</Project>
+  <TemplateURL>https://raw.githubusercontent.com/redkite-info/redkite-unraid-templates/main/redkite.xml</TemplateURL>
+  <Overview>
+    Red Kite watches this server by listening for it. The agent says "I am still here" to a hub
+    outside the building every few minutes, and &#13;&#10;**the alarm is the absence of that
+    message, not the presence of one** — so a server that loses power, loses its line, or is simply
+    switched off is noticed either way. Nothing is opened on your firewall, because nothing ever
+    connects inwards.&#13;&#10;&#13;&#10;
+    It also reports what is quietly going wrong: parity sync errors, a disabled disk being emulated
+    from parity, SMART attributes that are climbing, filesystems remounted read-only, memory errors
+    the machine is correcting and not mentioning.&#13;&#10;&#13;&#10;
+    Sleeping disks are left alone. Every SMART read uses -n standby, and temperatures come from
+    Unraid's own cached figures, so a spun-down array stays spun down.&#13;&#10;&#13;&#10;
+    **You need a hub before this will do anything.** Red Kite is self-hosted: you run the hub
+    yourself, there is no account with us, and we monitor nothing for anybody. Start at
+    redkite.info. Free while it is in open beta.&#13;&#10;&#13;&#10;
+    **If something is wrong, set the Console to bash and run:** redkite-unraid --diagnose&#13;&#10;
+    That prints everything it can and cannot see. It is safe to paste anywhere: the token is
+    redacted on the way out.
+  </Overview>
+  <Category>Tools: Utilities: Status:</Category>
+  <WebUI/>
+  <Icon>https://redkite.info/icon.svg</Icon>
+  <!--
+      THE CAPABILITIES ARE NOT ENOUGH ON THEIR OWN, and this cost a day to find out.
+
+      SYS_RAWIO is what lets smartctl issue the ioctl that asks a drive about itself. But Docker
+      also gives every container a device allow-list, and a device NOT on it cannot be opened at
+      all - the capability never gets a say. Bind-mounting /dev does not change that: the node is
+      visible, opening it returns "Operation not permitted", and smartctl reports every disk in the
+      machine as unreadable while looking for all the world like a permissions bug in the agent.
+
+      The three rules below are the allow-list, and every part of them is deliberate:
+
+        b 8    SATA and SAS disks, sda to sdp
+        b 65   the same, sdq onwards - a large array runs past major 8
+        b 259  NVMe namespaces
+
+      READ ONLY. The trailing "r" grants read and nothing else: no write, no mknod. This container
+      cannot alter a block device even in principle, which is a much better answer to "what can
+      this thing do to my array" than a capability list a customer has to take on trust.
+
+      NVMe is reached by namespace (/dev/nvme0n1, major 259) rather than by controller
+      (/dev/nvme0), because the controller is a character device whose major number Linux allocates
+      dynamically at boot - 247 on the machine this was proved on, something else on the next one,
+      and possibly something else again after a kernel update. A rule naming it would be right on
+      one machine on one boot. The namespace is on a fixed, documented major, and returns the same
+      controller-wide SMART log.
+
+      NOT run in Docker's privileged mode, which would grant all of this and everything else
+      besides. (The flag cannot be written in full here: a double hyphen is illegal inside an XML
+      comment, and this file did not parse until that was noticed.)
+  -->
+  <ExtraParams>--cap-add SYS_RAWIO --cap-add SYS_ADMIN --device-cgroup-rule=&#39;b 8:* r&#39; --device-cgroup-rule=&#39;b 65:* r&#39; --device-cgroup-rule=&#39;b 259:* r&#39;</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+
+  <Config
+    Name="Hub address"
+    Target="HUB_URL"
+    Default=""
+    Mode=""
+    Description="Where this machine reports to — your own hub, not ours. Outbound HTTPS only; nothing connects in."
+    Type="Variable"
+    Display="always"
+    Required="true"
+    Mask="false"/>
+
+  <Config
+    Name="Machine token"
+    Target="TOKEN"
+    Default=""
+    Mode=""
+    Description="The rk_live_ token your hub showed you once, when this machine was added. It authorises one thing: this machine saying it is still here."
+    Type="Variable"
+    Display="always"
+    Required="true"
+    Mask="true"/>
+
+  <Config
+    Name="Seconds between check-ins"
+    Target="INTERVAL"
+    Default="300"
+    Mode=""
+    Description="Five minutes suits nearly everything. The hub can ask for a different figure and this will honour it."
+    Type="Variable"
+    Display="advanced"
+    Required="false"
+    Mask="false">300</Config>
+
+  <Config
+    Name="Host /proc (required)"
+    Target="/host/proc"
+    Default="/proc"
+    Mode="ro"
+    Description="The machine's uptime, memory, load and real mount table. WITHOUT THIS the container reads its own /proc and reports on itself rather than on the server, so the agent refuses to start."
+    Type="Path"
+    Display="advanced"
+    Required="true"
+    Mask="false">/proc</Config>
+
+  <Config
+    Name="Host /sys (required)"
+    Target="/host/sys"
+    Default="/sys"
+    Mode="ro"
+    Description="Board temperatures, fan speeds and memory error counters."
+    Type="Path"
+    Display="advanced"
+    Required="true"
+    Mask="false">/sys</Config>
+
+  <Config
+    Name="Host filesystem (required)"
+    Target="/rootfs"
+    Default="/"
+    Mode="ro"
+    Description="Read-only, so disk sizes and free space can be measured for the array, the pools and the shares."
+    Type="Path"
+    Display="advanced"
+    Required="true"
+    Mask="false">/</Config>
+
+  <Config
+    Name="Unraid state"
+    Target="/emhttp"
+    Default="/var/local/emhttp"
+    Mode="ro"
+    Description="Unraid's own disk list and cached temperatures, so sleeping drives can be reported on without being woken."
+    Type="Path"
+    Display="advanced"
+    Required="false"
+    Mask="false">/var/local/emhttp</Config>
+
+  <Config
+    Name="Device metadata"
+    Target="/run/udev"
+    Default="/run/udev"
+    Mode="ro"
+    Description="How smartctl identifies the drives it is looking at."
+    Type="Path"
+    Display="advanced"
+    Required="false"
+    Mask="false">/run/udev</Config>
+
+  <Config
+    Name="Block devices"
+    Target="/dev"
+    Default="/dev"
+    Mode="ro"
+    Description="The disks themselves, read-only, so their SMART pages can be read. Mounted whole rather than listed one by one because the disks in a NAS change and a list that has to be edited is a list that goes stale."
+    Type="Path"
+    Display="advanced"
+    Required="true"
+    Mask="false">/dev</Config>
+</Container>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Community Applications profile for this repository. CA reads it for the author, the support
+    route and the description shown beside the listing. A <Profile> section that is present but
+    empty fails review, so everything below is filled in deliberately.
+-->
+<Profile>
+  <Author>Red Kite</Author>
+  <Repository>https://github.com/redkite-info/redkite-unraid-templates</Repository>
+  <Project>https://redkite.info</Project>
+  <Support>https://redkite.info</Support>
+  <Icon>https://redkite.info/icon.svg</Icon>
+  <Overview>
+    Red Kite watches a server by listening for it rather than by asking it. The agent says "I am
+    still here" to a hub outside the building every few minutes, and the alarm is the absence of
+    that message rather than the presence of one — so a machine that loses power, loses its line,
+    or is simply switched off is noticed either way.&#13;&#10;&#13;&#10;
+    Nothing is opened on your firewall and nothing ever connects inwards, so it works behind NAT,
+    behind CG-NAT and through a corporate proxy. The agent sends and does not receive instructions:
+    no remote command execution, no self-update that fetches code.&#13;&#10;&#13;&#10;
+    Self-hosted. You run the hub yourself; there is no account with us and we monitor nothing for
+    anybody. Free while it is in open beta, with no per-machine fee.&#13;&#10;&#13;&#10;
+    The agent is a shell script and is published in full at
+    github.com/redkite-info/redkite-agent so it can be read before it is installed.
+  </Overview>
+  <Language>en_GB</Language>
+</Profile>
