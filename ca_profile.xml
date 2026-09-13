@@ -1,27 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The Community Applications profile for this repository. CA reads it for the author, the support
-    route and the description shown beside the listing. A <Profile> section that is present but
-    empty fails review, so everything below is filled in deliberately.
+    The Community Applications profile for this repository.
+
+    **The root element is <CommunityApplications> and <Profile> sits inside it**, holding a
+    description as text. The first version of this file had <Profile> as the root with <Author>,
+    <Support> and <Overview> as children, which looked reasonable and was wrong in the way that
+    matters: a reader looking for CommunityApplications/Profile finds nothing at all, so the one
+    stated requirement - "a ca_profile.xml with a non-empty <Profile> section" - reads as unmet.
+
+    Icon and WebPage are the two recommended fields. Forum is deliberately absent: the guidance is
+    to add a destination only when it is real, and the support thread does not exist yet. It goes
+    in here, and in <Support> on the template, the day it does.
 -->
-<Profile>
-  <Author>Red Kite</Author>
-  <Repository>https://github.com/redkite-info/redkite-unraid-templates</Repository>
-  <Project>https://redkite.info</Project>
-  <Support>https://redkite.info</Support>
-  <Icon>https://redkite.info/icon.svg</Icon>
-  <Overview>
-    Red Kite watches a server by listening for it rather than by asking it. The agent says "I am
+<CommunityApplications>
+  <Profile>
+    Templates for Red Kite, a dead man's switch monitor for servers, NAS boxes and PCs.
+
+    Red Kite watches a machine by listening for it rather than by asking it. The agent says "I am
     still here" to a hub outside the building every few minutes, and the alarm is the absence of
     that message rather than the presence of one — so a machine that loses power, loses its line,
-    or is simply switched off is noticed either way.&#13;&#10;&#13;&#10;
-    Nothing is opened on your firewall and nothing ever connects inwards, so it works behind NAT,
-    behind CG-NAT and through a corporate proxy. The agent sends and does not receive instructions:
-    no remote command execution, no self-update that fetches code.&#13;&#10;&#13;&#10;
-    Self-hosted. You run the hub yourself; there is no account with us and we monitor nothing for
-    anybody. Free while it is in open beta, with no per-machine fee.&#13;&#10;&#13;&#10;
-    The agent is a shell script and is published in full at
-    github.com/redkite-info/redkite-agent so it can be read before it is installed.
-  </Overview>
-  <Language>en_GB</Language>
-</Profile>
+    or is simply switched off is noticed either way. Nothing is ever opened on a monitored
+    network, because nothing ever connects inwards.
+
+    This repository holds the Unraid template for the agent. The agent itself is published in full
+    at github.com/redkite-info/redkite-agent, and the hub anybody runs for themselves is at
+    github.com/redkite-info/redkite-hub.
+
+    Self-hosted: you run the hub, there is no account with us, and we monitor nothing for anybody.
+    Free while it is in open beta, unlimited machines, no per-device fee.
+
+    Support: redkite.info, or contact@redkite.info, which reaches an engineer rather than a ticket
+    queue. Reports of things Red Kite got wrong are more welcome than praise.
+  </Profile>
+
+  <Icon>https://redkite.info/icon.svg</Icon>
+  <WebPage>https://redkite.info</WebPage>
+</CommunityApplications>
