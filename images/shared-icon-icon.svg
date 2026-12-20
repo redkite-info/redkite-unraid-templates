@@ -1,0 +1,15 @@
+<!--
+    The Red Kite icon: the silence clock, abstracted. A window, a machine that has just checked in at
+    twelve o'clock, and the arc it drifts along as it goes quiet. Drawn heavier than the mark in the
+    header so it survives sixteen pixels. The master is brand/red-kite-icon.svg - change it there.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="512" height="512" role="img" aria-label="Red Kite">
+  <title>Red Kite</title>
+  <rect width="32" height="32" rx="6.5" fill="#08151b"/>
+  <g transform="translate(3.2 3.2) scale(0.8)">
+    <circle cx="16" cy="16" r="12" fill="none" stroke="#4c672e" stroke-width="2.2"/>
+    <path d="M16 4v5" fill="none" stroke="#9ecb45" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M24.79 21.93A10.6 10.6 0 0 1 16 26.6" fill="none" stroke="#9ecb45" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="16" cy="16" r="2.6" fill="#9ecb45"/>
+  </g>
+</svg>
