@@ -33,6 +33,6 @@
     queue. Reports of things Red Kite got wrong are more welcome than praise.
   </Profile>
 
-  <Icon>https://redkite.info/icon.svg</Icon>
+  <Icon>https://raw.githubusercontent.com/redkite-info/redkite-unraid-templates/main/images/shared-icon-icon.svg</Icon>
   <WebPage>https://redkite.info</WebPage>
 </CommunityApplications>
